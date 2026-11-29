@@ -28,6 +28,7 @@ defmodule Bonfire.Mailer.RuntimeConfig do
     Bonfire.Common.Config.get([Bonfire.Mailer, :mailer_behaviour]) || Bonfire.Mailer.Swoosh
   end
 
+  # TODO: let admins set the mail service and its key (MAIL_KEY, MAIL_PRIVATE_KEY) in instance Settings, stored encrypted with `Bonfire.Common.Vault`, with these env vars as fallback, so the hidden Email Configuration form can come back; and let users bring their own mail service (eg. their own Mailgun account for their newsletters)
   def config do
     import Config
 
