@@ -151,7 +151,7 @@ defmodule Bonfire.Mailer.ConnDebug do
     {host, sni_host} = normalize_host_and_sni(host)
 
     timeout = Keyword.get(opts, :timeout, 7000)
-    ehlo = normalize_host(Keyword.get(opts, :ehlo_host, 'localhost'))
+    ehlo = normalize_host(Keyword.get(opts, :ehlo_host, ~c"localhost"))
     ssl_opts = Keyword.get(opts, :ssl_opts, [])
     verify = Keyword.get(opts, :verify, false)
 
@@ -340,7 +340,7 @@ defmodule Bonfire.Mailer.ConnDebug do
   end
 
   defp smtp_code_and_sep(<<d1, d2, d3, sep, _rest::binary>>)
-       when d1 in ?0..?9 and d2 in ?0..?9 and d3 in ?0..?9 and sep in '- ' do
+       when d1 in ?0..?9 and d2 in ?0..?9 and d3 in ?0..?9 and sep in ~c"- " do
     code = (d1 - ?0) * 100 + (d2 - ?0) * 10 + (d3 - ?0)
     {code, sep}
   end
