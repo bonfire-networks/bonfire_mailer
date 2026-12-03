@@ -221,7 +221,7 @@ defmodule Bonfire.Mailer.ConnDebug do
     recv_multiline_code(sock, 220, timeout)
   end
 
-  defp smtp_send_ehlo(sock, ehlo_host, timeout) do
+  defp smtp_send_ehlo(sock, ehlo_host, _timeout) do
     :ok = :gen_tcp.send(sock, ["EHLO ", ehlo_host, "\r\n"])
     :ok
   end

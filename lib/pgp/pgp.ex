@@ -36,7 +36,7 @@ defmodule Bonfire.Mailer.PGP do
     {encrypted, fallback_recipients} =
       email
       |> collect_recipients()
-      |> Enum.reduce({[], []}, fn {addr, role} = recipient, {enc_acc, plain_acc} ->
+      |> Enum.reduce({[], []}, fn {addr, _role} = recipient, {enc_acc, plain_acc} ->
         case fetch_key(addr) do
           {:ok, key} ->
             single = email |> clear_recipients() |> Swoosh.Email.to({"", addr})
@@ -141,7 +141,7 @@ defmodule Bonfire.Mailer.PGP do
   # via :mimemail (gen_smtp) and send via mua using SMTP credentials, which all providers support
   # alongside their API. Need to check how SMTP credentials are exposed when MAIL_BACKEND is
   # an API-based adapter (e.g. mailgun) rather than smtp.
-  defp build_encrypted_email(email, encrypted_text, key) do
+  defp build_encrypted_email(email, encrypted_text, _key) do
     email
     |> Map.put(:text_body, encrypted_text)
     |> Map.put(:html_body, nil)

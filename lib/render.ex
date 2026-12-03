@@ -25,7 +25,7 @@ defmodule Bonfire.Mailer.Render do
 
   def render_templated(format, mod, assigns, template \\ nil, layout \\ nil, opts \\ [])
 
-  def render_templated("mjml" = format, mod, assigns, template, layout, opts) do
+  def render_templated("mjml" = format, mod, assigns, template, layout, _opts) do
     case render_to_string(mod, template || filename_for_module_template(mod), format, assigns) do
       nil ->
         nil
@@ -38,7 +38,7 @@ defmodule Bonfire.Mailer.Render do
     |> debug()
   end
 
-  def render_templated(format, mod, assigns, template, layout, opts) do
+  def render_templated(format, mod, assigns, template, layout, _opts) do
     case render_to_string(mod, template || filename_for_module_template(mod), format, assigns) do
       nil ->
         nil
@@ -50,7 +50,7 @@ defmodule Bonfire.Mailer.Render do
     |> debug()
   end
 
-  def maybe_with_layout(_format, inner_content, assigns, nil), do: inner_content
+  def maybe_with_layout(_format, inner_content, _assigns, nil), do: inner_content
 
   def maybe_with_layout(format, inner_content, assigns, layout) do
     assigns =
