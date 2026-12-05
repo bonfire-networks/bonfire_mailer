@@ -149,33 +149,35 @@ defmodule Bonfire.Mailer.PGP do
     |> Swoosh.Email.header("X-PGP-Encrypted", "1")
   end
 
-  defp maybe_attach_encrypted_html(email, html, key) when html not in [nil, ""] do
-    case Decent.encrypt(html, key) do
-      result when is_binary(result) ->
-        attach_encrypted(email, result, "encrypted.html.asc")
+  # TODO: unused, its only caller is the commented-out line in `build_encrypted_email` (attaching the HTML body encrypted)
+  # defp maybe_attach_encrypted_html(email, html, key) when html not in [nil, ""] do
+  #   case Decent.encrypt(html, key) do
+  #     result when is_binary(result) ->
+  #       attach_encrypted(email, result, "encrypted.html.asc")
+  #
+  #     {:ok, result} ->
+  #       attach_encrypted(email, result, "encrypted.html.asc")
+  #
+  #     _ ->
+  #       email
+  #   end
+  # end
+  #
+  # defp maybe_attach_encrypted_html(email, _html, _key), do: email
 
-      {:ok, result} ->
-        attach_encrypted(email, result, "encrypted.html.asc")
-
-      _ ->
-        email
-    end
-  end
-
-  defp maybe_attach_encrypted_html(email, _html, _key), do: email
-
-  defp attach_encrypted(email, data, filename) do
-    Swoosh.Email.attachment(
-      email,
-      Swoosh.Attachment.new({:data, data},
-        filename: filename,
-        content_type: "application/octet-stream",
-        type: :attachment
-      )
-    )
-  rescue
-    e ->
-      warn(e, "Failed to attach encrypted HTML, skipping attachment")
-      email
-  end
+  # TODO: unused, only maybe_attach_encrypted_html (commented out) attached through it
+  # defp attach_encrypted(email, data, filename) do
+  #   Swoosh.Email.attachment(
+  #     email,
+  #     Swoosh.Attachment.new({:data, data},
+  #       filename: filename,
+  #       content_type: "application/octet-stream",
+  #       type: :attachment
+  #     )
+  #   )
+  # rescue
+  #   e ->
+  #     warn(e, "Failed to attach encrypted HTML, skipping attachment")
+  #     email
+  # end
 end
