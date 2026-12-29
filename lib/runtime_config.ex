@@ -19,9 +19,43 @@ defmodule Bonfire.Mailer.RuntimeConfig do
     # see https://hexdocs.pm/swoosh/Swoosh.Adapters.Mua.html
     config :bonfire_mailer, Bonfire.Mailer.Swoosh,
       adapter: Swoosh.Adapters.Mua,
-      ssl: Bonfire.Common.HTTP.Connection.default_ssl_options()
+      ssl: Bonfire.Common.HTTP.Connection.default_ssl_options(tls_versions_option())
 
     config :bonfire_mailer, Bonfire.Mailer, timeout: 1000
+  end
+
+  @tls_versions %{
+    "1.0" => :tlsv1,
+    "1.1" => :"tlsv1.1",
+    "1.2" => :"tlsv1.2",
+    "1.3" => :"tlsv1.3"
+  }
+
+  @doc """
+  The `:ssl` option for the TLS versions in `MAIL_TLS_VERSIONS` (separated by commas), for a mail server that doesn't work with the default ones (1.2 and 1.3). None when it isn't set, or names no known version, which leaves the default ones.
+
+  ## Examples
+
+      iex> tls_versions_option(nil)
+      []
+
+      iex> tls_versions_option("1.0, 1.1,1.2")
+      [versions: [:tlsv1, :"tlsv1.1", :"tlsv1.2"]]
+
+      iex> tls_versions_option("")
+      []
+  """
+  def tls_versions_option(versions \\ System.get_env("MAIL_TLS_VERSIONS")) do
+    {known, unknown} =
+      (versions || "")
+      |> String.split(",", trim: true)
+      |> Enum.map(&String.trim/1)
+      |> Enum.split_with(&is_map_key(@tls_versions, &1))
+
+    if unknown != [],
+      do: warn(unknown, "Ignoring unknown TLS versions in MAIL_TLS_VERSIONS (known: 1.0 to 1.3)")
+
+    if known == [], do: [], else: [versions: Enum.map(known, &@tls_versions[&1])]
   end
 
   def mailer do
@@ -206,11 +240,7 @@ defmodule Bonfire.Mailer.RuntimeConfig do
                                     do: :tcp,
                                     else: :ssl
                                   ),
-                                ssl: [
-                                  verify: :verify_peer,
-                                  # Some servers don't support TLS v1.3 yet so we disable it for compatibility
-                                  versions: [:tlsv1, :"tlsv1.1", :"tlsv1.2"]
-                                ]
+                                ssl: [verify: :verify_peer] ++ tls_versions_option()
                           end
                       end
                   end
