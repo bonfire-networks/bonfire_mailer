@@ -23,9 +23,11 @@ defmodule Bonfire.Mailer do
     Supervisor.start_link(children, strategy: :one_for_one)
   end
 
-  @doc "Whether mail is sent straight to the recipient's mail server, which is what happens when no mail backend is configured (see `mail_blackhole/1` in the runtime config). Such mail often never arrives."
-  def sending_directly?,
-    do: Config.get([Bonfire.Mailer.Swoosh, :adapter]) == Swoosh.Adapters.Mua
+  @doc "Whether mail is sent straight to the recipient's mail server, which is what happens when no mail backend is configured (see `mail_blackhole/1` in the runtime config). Such mail often never arrives. An instance's own SMTP server uses the same adapter, with a `:relay`, so the adapter alone doesn't tell."
+  def sending_directly? do
+    Config.get([Bonfire.Mailer.Swoosh, :adapter]) == Swoosh.Adapters.Mua and
+      is_nil(Config.get([Bonfire.Mailer.Swoosh, :relay]))
+  end
 
   def new(data \\ []), do: mailer().new(data)
   def to(email, address), do: mailer().to(email, address)
@@ -83,7 +85,8 @@ defmodule Bonfire.Mailer do
     errors =
       prepare_deliveries(email)
       |> Enum.flat_map(fn prepared ->
-        prepared |> info("email to deliver")
+        # only the subject: the text can hold a link that signs in whoever reads the log
+        info(prepared.subject, "email to deliver")
 
         case deliver_prepared(mode, prepared) do
           {:ok, _} -> []
